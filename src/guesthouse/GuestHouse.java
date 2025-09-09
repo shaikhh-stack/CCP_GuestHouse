@@ -1,57 +1,35 @@
+
 package guesthouse;
 
 import java.util.HashMap;
 
 public class GuestHouse {
+   private HashMap<Integer, Reservation> reservations = new HashMap();
 
-    // Map of all reservations in the GuestHouse
-    private HashMap<Integer, Reservation> reservations = new HashMap<>();
+   public GuestHouse() {
+   }
 
-    // Constructor
-    public GuestHouse() {
-    }
+   public void addReservation(Reservation var1) {
+      this.reservations.put(var1.getReservationNumber(), var1);
+   }
 
-    // Add a reservation to GuestHouse
-    public void addReservation(Reservation reservation) {
-        if (reservation != null) { // Defensive check
-            this.reservations.put(reservation.getReservationNumber(), reservation);
-        }
-    }
+   public String cancelReservation(int var1) {
+      Reservation var2 = (Reservation)this.reservations.get(var1);
+      if (var2 == null) {
+         return "Reservation not found: " + var1;
+      } else {
+         this.reservations.remove(var1);
+         ReserverPayer var3 = var2.getReserverPayer();
+         if (var3 != null) {
+            var3.removeReservation(var1);
+         }
 
-    /**
-     * Cancels the specified reservation.
-     * Steps:
-     * 1. Check if reservation exists
-     * 2. Remove it from GuestHouse reservations
-     * 3. Remove it from ReserverPayer's reservations
-     * 4. Deallocate the room allocated to the reservation
-     *
-     * @param reservationNumber unique id of reservation to cancel
-     * @return feedback text
-     */
-    public String cancelReservation(int reservationNumber) {
-        // Step 1: Get reservation
-        Reservation reservation = this.reservations.get(reservationNumber);
-        if (reservation == null) {
-            return "Reservation not found: " + reservationNumber;
-        }
+         Room var4 = var2.getRoom();
+         if (var4 != null) {
+            var4.deallocateRoom(var2);
+         }
 
-        // Step 2: Remove reservation from GuestHouse map
-        this.reservations.remove(reservationNumber);
-
-        // Step 3: Remove reservation from ReserverPayer
-        ReserverPayer rp = reservation.getReserverPayer();
-        if (rp != null) {
-            rp.removeReservation(reservationNumber);
-        }
-
-        // Step 4: Deallocate the room
-        Room room = reservation.getRoom();
-        if (room != null) {
-            room.deallocateRoom(reservation);
-        }
-
-        // Feedback
-        return "Reservation " + reservationNumber + " cancelled successfully.";
-    }
+         return "Reservation " + var1 + " cancelled successfully.";
+      }
+   }
 }
